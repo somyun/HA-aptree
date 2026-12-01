@@ -178,9 +178,13 @@
   .dv{font-size:15px;font-weight:700;fill:var(--primary-text-color)}
   .empty{padding:24px;text-align:center;color:var(--secondary-text-color)}
   .note{font-size:12px;color:var(--secondary-text-color);margin-top:8px}
-  .months{display:flex;flex-wrap:wrap;gap:8px} .months button.on{border-color:var(--primary-color);color:var(--primary-color);font-weight:700}
+  .pdfs{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:12px;align-items:start}
+  .pdfs .side{position:sticky;top:8px}
+  .year+.year{margin-top:14px} .year h4{margin:0 0 8px;font-size:14px;color:var(--secondary-text-color);font-weight:600}
+  .months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px} .months button{padding:0 4px} .months button.on{border-color:var(--primary-color);color:var(--primary-color);font-weight:700}
   iframe{width:100%;height:82vh;border:0;border-radius:8px;background:#fff}
   a.open{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:10px;background:var(--primary-color);color:var(--text-primary-color,#fff);text-decoration:none;margin-bottom:10px}
+  @media(max-width:760px){.pdfs{grid-template-columns:1fr}.pdfs .side{position:static}.months{grid-template-columns:repeat(6,minmax(0,1fr))}}
   @media(max-width:500px){.wrap{padding:4px}.card{padding:10px}th,td{padding:5px 3px;font-size:12.5px}td .mut.ref{display:none}.donut{grid-template-columns:1fr;justify-items:center}.donut ul{width:100%}text{font-size:17px}text.val{font-size:14px}text.year,text.unit{font-size:15px}.box{grid-template-columns:1fr}}
   `;
 
@@ -373,8 +377,10 @@
       if (!months.length) return '<div class="card empty">보관된 고지서 PDF가 없습니다.</div>';
       const m = this._month;
       const has = months.includes(m);
-      return `<div class="card"><h3>보관된 고지서 원본</h3><div class="months">${months.map((x) => `<button data-month="${x}" class="${x === m ? "on" : ""}">${label(x)}</button>`).join("")}</div></div>
-        <div class="card" style="margin-top:12px">${has ? `<div id="pdf" data-pdf="${m}"><div class="empty">불러오는 중…</div></div>` : `<div class="empty">${label(m)} 고지서 PDF는 보관되어 있지 않습니다. 위에서 보관된 달을 선택하세요.</div>`}</div>`;
+      const years = [...new Set(months.map((x) => x.slice(0, 4)))];
+      const list = years.map((y) => `<div class="year"><h4>${y}년</h4><div class="months">${months.filter((x) => x.startsWith(y)).map((x) => `<button data-month="${x}" class="${x === m ? "on" : ""}" aria-label="${label(x)}">${Number(x.slice(5, 7))}월</button>`).join("")}</div></div>`).join("");
+      return `<div class="pdfs"><div class="card side"><h3>보관된 고지서 원본</h3>${list}</div>
+        <div class="card">${has ? `<div id="pdf" data-pdf="${m}"><div class="empty">불러오는 중…</div></div>` : `<div class="empty">${label(m)} 고지서 PDF는 보관되어 있지 않습니다. 목록에서 보관된 달을 선택하세요.</div>`}</div></div>`;
     }
     async _showPdf() {
       const box = this.shadowRoot.getElementById("pdf");
